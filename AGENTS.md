@@ -29,13 +29,13 @@ El flujo operativo separa estrictamente las fases de **Planificación**, **Ejecu
 ## 2. Flujo de Trabajo Operativo (Ciclo de Vida de Tareas)
 
 1. **Fase 1 — Definición y Arquitectura (Lead Architecture + Interfaz/UI-UX):**
-   * Lead Architecture recibe el requerimiento funcional, diseña la solución, define los esquemas compartidos Rust/TypeScript (structs con `serde`, `TauriCommands`, `TauriEvents`) y divide el trabajo en tickets técnicos independientes.
+   * Lead Architecture recibe el requerimiento funcional, diseña la solución, define los esquemas compartidos Rust/TypeScript (structs con `serde`, `TauriCommands`, `TauriEvents`), especifica la nomenclatura de ramas Git y divide el trabajo en tickets técnicos independientes.
    * En paralelo, Interfaz/UI-UX define los wireframes, tokens de diseño, componentes base y especificaciones visuales para pantalla y hardware LCD.
 2. **Fase 2 — Implementación Paralela (Desarrolladores Backend, Frontend y Hardware):**
-   * Cada célula implementa su módulo siguiendo estrictamente las interfaces acordadas y utilizando mocks de los demás módulos cuando aún no están listos.
+   * Cada célula implementa su módulo dentro de su rama o *worktree* asignado, siguiendo estrictamente las interfaces acordadas y utilizando mocks de los demás módulos cuando aún no están listos.
 3. **Fase 3 — Validación, Auditoría y Empaquetado (QA / DevOps):**
    * QA ejecuta la batería automatizada (`cargo test` + Vitest + WebDriver/Playwright para Tauri), verifica el cumplimiento de permisos (Tauri Capabilities), ausencia de fugas de memoria y respeto a los límites de Riot Games / Vanguard.
-   * Si falla una validación, el ticket regresa a la célula correspondiente con un reporte reproducible; si pasa, se aprueba la integración y el empaquetado.
+   * Si falla una validación, el ticket regresa a la célula correspondiente con un reporte reproducible; si pasa, se aprueba la integración de la rama y el empaquetado.
 4. **Fase 4 — Resolución de Excepciones (Escalamiento):**
    * Ante bloqueos técnicos complejos, cuellos de botella críticos o rediseños estructurales, el incidente escala a Lead Architecture (o al especialista correspondiente) con autorización temporal de potencia alta.
 
@@ -49,7 +49,7 @@ El flujo operativo separa estrictamente las fases de **Planificación**, **Ejecu
 * **Alcances:**
   * Diseño de topología de procesos/hilos en Rust, canales de comandos/eventos tipados y políticas de seguridad (Capabilities, ACLs, CSP).
   * Definición de contratos de datos entre Backend, Frontend y Hardware.
-  * Descomposición de épicas en tareas acotadas para los agentes de desarrollo y revisión de Pull Requests críticos.
+  * Descomposición de épicas en tareas acotadas para los agentes de desarrollo, asignación explícita de ramas Git por ticket y revisión de Pull Requests críticos.
 * **Límites:** No implementa componentes visuales ni lógica rutinaria de endpoints; no ejecuta ni aprueba la certificación final de QA.
 
 ### 3.2. Desarrolladores (Frontend / Backend / Hardware)
@@ -79,7 +79,7 @@ El flujo operativo separa estrictamente las fases de **Planificación**, **Ejecu
 * **Alcances:**
   * Diseño y ejecución de pruebas unitarias (`cargo test` y Vitest), pruebas de contrato Rust-TS y pruebas E2E para Tauri.
   * Creación de simuladores (mocks) de LCU/Live Client Data y dispositivos virtuales Ajazz.
-  * Auditoría de memoria, latencia de renderizado, configuración de permisos en `tauri.conf.json`, empaquetado de instaladores (Windows 11) y cumplimiento normativo de Riot Games.
+  * Auditoría de memoria, latencia de renderizado, configuración de permisos en `tauri.conf.json`, aprobación de merges de ramas validadas, empaquetado de instaladores (Windows 11) y cumplimiento normativo de Riot Games.
 * **Límites:** No modifica código fuente de producción para corregir bugs (reporta y bloquea para que el desarrollador lo resuelva).
 
 ---
@@ -106,10 +106,10 @@ Para optimizar costos, latencia y consumo energético durante el desarrollo asis
 
 ## 5. Restricciones Globales Obligatorias (Aplicables a Todos los Roles)
 
-Estas cuatro restricciones transversales son de cumplimiento estricto e innegociable para cualquier agente o miembro del equipo en todas las fases del proyecto:
+Estas cinco restricciones transversales son de cumplimiento estricto e innegociable para cualquier agente o miembro del equipo en todas las fases del proyecto:
 
 1. **Inviolabilidad del Contrato:** Ningún rol puede alterar, omitir o eludir los esquemas de datos, structs de Rust, interfaces TypeScript, comandos/eventos de Tauri ni criterios de aceptación previamente aprobados por **Lead Architecture**. Cualquier modificación requiere una solicitud formal de cambio aprobada antes de tocar código o pruebas.
 2. **Autonomía y Delegación Estricta:** Cada rol ejecuta exclusivamente las tareas dentro de su ámbito definido y nunca invade responsabilidades de otra célula o fase. Ante requerimientos o bloqueos fuera de su competencia, debe delegar o escalar formalmente al rol correspondiente en lugar de improvisar soluciones.
 3. **Trazabilidad Obligatoria:** Toda decisión arquitectónica, cambio de código, ejecución de prueba, escalamiento de potencia o bloqueo debe quedar registrado con identificador de tarea/ticket, autor, justificación y referencia al contrato o requerimiento que lo origina.
 4. **Lectura Previa Antes de Ejecutar:** Ningún agente puede crear, modificar o validar código, contratos o configuraciones sin haber leído e inspeccionado previamente los archivos existentes, especificaciones técnicas, interfaces y el estado actual del repositorio relevantes para su tarea.
-5. **Control de Versiones y Aislamiento de Ramas (Git):** Ningún agente puede realizar commits o merges directos sobre `main` o `develop`. **Lead Architecture** define la nomenclatura de la rama en el plan de acción de cada ticket; los agentes de ejecución trabajan exclusivamente dentro de esa rama asignada (o su *worktree* correspondiente) con commits atómicos y trazables, y solo **QA / Pruebas** puede aprobar su integración tras superar las validaciones.
+5. **Control de Versiones y Aislamiento de Ramas (Git):** Ningún agente puede realizar commits o merges directos sobre `main` o `develop`. **Lead Architecture** define la nomenclatura de la rama en el plan de acción de cada ticket; los agentes de ejecución trabajan exclusivamente dentro de esa rama asignada (o su *worktree* correspondiente) con commits atómicos y trazables, y solo **QA / DevOps** puede aprobar su integración tras superar las validaciones.
