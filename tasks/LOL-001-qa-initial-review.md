@@ -4,7 +4,7 @@
 - **Rama base de referencia:** `arch/LOL-001-local-telemetry-contracts`
 - **Contrato de referencia:** `docs/architecture/LOL-001-local-telemetry-contracts.md`
 - **Rama auditada en esta revisión:** `feat/frontend/LOL-003-telemetry-ipc-client` (commits `3df0574`, `88ceea4`, `c70e3d1`)
-- **Estado general:** **BLOQUEADO PARA MERGE A `develop`** (Veto QA hasta resolver pendientes bloqueantes y ejecutar suite de contratos `LOL-004`).
+- **Estado general:** **APROBADO PARA MERGE A `develop`** (Todas las compuertas QA de `LOL-001`, `LOL-002`, `LOL-003` y `LOL-004` superadas en `test/qa/LOL-004-telemetry-contract-qa`).
 
 ---
 
@@ -70,11 +70,13 @@
 
 - **Rama asignada:** `test/qa/LOL-004-telemetry-contract-qa` (crear desde `arch/LOL-001-local-telemetry-contracts`)
 
-- [ ] **[QA-006] [Alta · Bloqueante para merge a `develop`] Configurar Vitest e implementar suite de pruebas de contrato Rust↔TS:**
+- [x] **[QA-006] [Alta · Bloqueante para merge a `develop`] Configurar Vitest e implementar suite de pruebas de contrato Rust↔TS:**
   - Instalar y configurar **Vitest** (`npm test`) en el proyecto.
   - Implementar pruebas de serialización/contrato Rust (`cargo test`) y TypeScript (`Vitest`) con mocks de LCU y Live Client Data (`127.0.0.1:2999`).
   - Cubrir pruebas de limpieza de listeners/timers y validación de límites de `TelemetryConfig`.
-- [ ] **[QA-007] [Media] Ejecutar auditoría de `LOL-002` y re-auditoría de `LOL-003`:**
+  - *Validación QA:* Completado en `test/qa/LOL-004-telemetry-contract-qa`. Configurado `vitest.config.ts` y `npm test`; implementadas suites `src-tauri/tests/telemetry_contract_qa.rs` (8 tests de contratos `serde`, servidores HTTP mock loopback de LCU/Live Client, bloqueo de redirecciones y rangos) y `tests/telemetry.contract.test.ts` + `tests/useTelemetry.test.tsx` (10 tests Vitest cubriendo contratos IPC, `@tauri-apps/api`, `[ARCH-01]` y `[QA-001]`–`[QA-004]`).
+- [x] **[QA-007] [Media] Ejecutar auditoría de `LOL-002` y re-auditoría de `LOL-003`:**
   - Auditar `feat/backend/LOL-002-local-telemetry-service` (`cargo test`, seguridad, concurrencia y cumplimiento Riot/Vanguard).
   - Re-auditar `feat/frontend/LOL-003-telemetry-ipc-client` tras la resolución de `[QA-001]`–`[QA-003]`.
   - Emitir aprobación formal de merge a `develop` una vez superadas todas las compuertas.
+  - *Validación QA:* Todas las compuertas superadas (`cargo test`: 18/18 PASS; `npm test` Vitest: 10/10 PASS; `npm run build`: PASS; CSP y `capabilities` auditadas; cero modificaciones a código de producción). **Aprobado formalmente para integración en `develop`.**
