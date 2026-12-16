@@ -27,9 +27,12 @@ type ListenerMap = {
   [K in TelemetryEventName]: Set<(payload: TelemetryEventPayloadMap[K]) => void>;
 };
 
+/**
+ * Configuración por defecto alineada con `TelemetryConfig::default()` en Rust (`auto_start: true`).
+ */
 export const DEFAULT_TELEMETRY_CONFIG: TelemetryConfig = {
   pollIntervalMs: DEFAULT_POLL_INTERVAL_MS,
-  autoStart: false,
+  autoStart: true,
   enableLcu: true,
   enableLiveClient: true,
   customLockfilePath: null,
@@ -227,7 +230,8 @@ export function createMockTelemetryClient(): TelemetryClient {
         recoverable: true,
         timestampMs: Date.now(),
       };
-      emit(TELEMETRY_EVENTS.TELEMETRY_ERROR, error);
+      // Convención [ARCH-01]: errores síncronos de comandos solo se propagan vía rechazo/Err,
+      // reservando `lol:telemetry_error` para errores asíncronos de fondo.
       throw error;
     }
   }
@@ -301,6 +305,11 @@ export function createMockTelemetryClient(): TelemetryClient {
       return () => {
         listeners[event].delete(handler);
       };
+    },
+
+    dispose(): void {
+      stopLoop();
+      Object.values(listeners).forEach((set) => set.clear());
     },
   };
 }

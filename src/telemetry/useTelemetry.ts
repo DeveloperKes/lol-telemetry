@@ -5,7 +5,7 @@
  * tipados del contrato sin recalcular métricas de negocio ni acceder a red local.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { UnlistenFn } from "@tauri-apps/api/event";
 import {
   DEFAULT_POLL_INTERVAL_MS,
@@ -82,6 +82,8 @@ export function useTelemetry(options: UseTelemetryOptions = {}): UseTelemetryRes
   const [errors, setErrors] = useState<TelemetryError[]>([]);
   const [isBusy, setIsBusy] = useState(false);
 
+  const activeClientRef = useRef<TelemetryClient | null>(client);
+
   const pushError = useCallback((err: unknown) => {
     const normalized = normalizeTelemetryError(err);
     setErrors((prev) => [normalized, ...prev].slice(0, MAX_HISTORY_ITEMS));
@@ -94,12 +96,16 @@ export function useTelemetry(options: UseTelemetryOptions = {}): UseTelemetryRes
         client.getStatus(),
         client.getSnapshot(),
       ]);
+      if (activeClientRef.current !== client) return;
       setStatus(nextStatus);
       setSnapshot(nextSnapshot);
     } catch (err) {
+      if (activeClientRef.current !== client) return;
       pushError(err);
     } finally {
-      setIsBusy(false);
+      if (activeClientRef.current === client) {
+        setIsBusy(false);
+      }
     }
   }, [client, pushError]);
 
@@ -108,14 +114,18 @@ export function useTelemetry(options: UseTelemetryOptions = {}): UseTelemetryRes
       setIsBusy(true);
       try {
         const nextStatus = await client.start(nextConfig);
+        if (activeClientRef.current !== client) return;
         if (nextConfig) {
           setConfig(nextConfig);
         }
         setStatus(nextStatus);
       } catch (err) {
+        if (activeClientRef.current !== client) return;
         pushError(err);
       } finally {
-        setIsBusy(false);
+        if (activeClientRef.current === client) {
+          setIsBusy(false);
+        }
       }
     },
     [client, pushError],
@@ -125,11 +135,15 @@ export function useTelemetry(options: UseTelemetryOptions = {}): UseTelemetryRes
     setIsBusy(true);
     try {
       const nextStatus = await client.stop();
+      if (activeClientRef.current !== client) return;
       setStatus(nextStatus);
     } catch (err) {
+      if (activeClientRef.current !== client) return;
       pushError(err);
     } finally {
-      setIsBusy(false);
+      if (activeClientRef.current === client) {
+        setIsBusy(false);
+      }
     }
   }, [client, pushError]);
 
@@ -138,11 +152,15 @@ export function useTelemetry(options: UseTelemetryOptions = {}): UseTelemetryRes
       setIsBusy(true);
       try {
         const applied = await client.updateConfig(nextConfig);
+        if (activeClientRef.current !== client) return;
         setConfig(applied);
       } catch (err) {
+        if (activeClientRef.current !== client) return;
         pushError(err);
       } finally {
-        setIsBusy(false);
+        if (activeClientRef.current === client) {
+          setIsBusy(false);
+        }
       }
     },
     [client, pushError],
@@ -155,6 +173,14 @@ export function useTelemetry(options: UseTelemetryOptions = {}): UseTelemetryRes
   useEffect(() => {
     let disposed = false;
     const unlisteners: UnlistenFn[] = [];
+
+    activeClientRef.current = client;
+    setStatus(INITIAL_STATUS);
+    setSnapshot(null);
+    setGameflowHistory([]);
+    setGameEvents([]);
+    setErrors([]);
+    setIsBusy(false);
 
     async function subscribe() {
       try {
@@ -198,7 +224,11 @@ export function useTelemetry(options: UseTelemetryOptions = {}): UseTelemetryRes
 
     return () => {
       disposed = true;
+      if (activeClientRef.current === client) {
+        activeClientRef.current = null;
+      }
       unlisteners.forEach((unlisten) => unlisten());
+      client.dispose?.();
     };
   }, [client, pushError, refresh]);
 

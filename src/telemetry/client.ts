@@ -30,6 +30,8 @@ export interface TelemetryClient {
     event: K,
     handler: (payload: TelemetryEventPayloadMap[K]) => void,
   ): Promise<UnlistenFn>;
+  /** Libera recursos locales del cliente (p. ej. temporizadores en modo mock). */
+  dispose?(): void;
 }
 
 /**
