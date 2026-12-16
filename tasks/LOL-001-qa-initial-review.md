@@ -51,13 +51,14 @@
 
 - **Rama asignada:** `feat/backend/LOL-002-local-telemetry-service`
 
-- [ ] **[QA-005] [Alta · Pendiente de auditoría] Preparar rama para auditoría QA independiente contra `LOL-001`:**
+- [x] **[QA-005] [Alta · Pendiente de auditoría] Preparar rama para auditoría QA independiente contra `LOL-001`:**
   - *Verificaciones requeridas:*
     - Inviolabilidad de `src-tauri/src/contracts/telemetry.rs`.
     - Lectura segura de `lockfile` sin exponer credenciales en logs ni al WebView.
     - TLS autofirmado restringido estrictamente a `127.0.0.1`.
     - Validación de `pollIntervalMs` en `250..=5000 ms`, registro de los 5 comandos y emisión de los 5 eventos.
     - Coherencia de emisión de `lol:telemetry_error` según definición de `[ARCH-01]`.
+  - *Validación QA:* Aprobado en commit `2de0446` (`feat/backend/LOL-002-local-telemetry-service`). Resuelto `[QA-BE-01]` (`start()` y `update_config()` propagan errores solo vía `Err(TelemetryError)` sin emitir `lol:telemetry_error`), endurecido cliente HTTP con `Policy::none()` para redirecciones, contratos congelados intactos, `cargo test` (`10 passed; 0 failed`) y `npm run build` en verde. *(Nota opcional `[QA-BE-02]`: evaluar reinicio de `gameflow_phase` en `stop()`).*
 
 ---
 
