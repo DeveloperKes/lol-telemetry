@@ -35,13 +35,15 @@
 
 - **Rama asignada:** `arch/LOL-001-local-telemetry-contracts`
 
-- [ ] **[SEC-01] [Media · Bloqueante pre-empaquetado] Definir política CSP no nula en Tauri:**
+- [x] **[SEC-01] [Media · Bloqueante pre-empaquetado] Definir política CSP no nula en Tauri:**
   - *Archivo:* `src-tauri/tauri.conf.json` (`app.security.csp`).
   - *Problema:* Actualmente `"csp": null` deshabilita Content Security Policy en WebView2.
   - *Criterio de aceptación:* Política CSP explícita y mínima definida y aprobada antes de la integración/empaquetado.
-- [ ] **[ARCH-01] [Baja] Precisar convención de propagación de `TelemetryError` entre comandos y eventos:**
+  - *Validación QA:* Aprobado en commit `8d7fb0a`. Política mínima válida en Tauri v2 (`connect-src ipc: http://ipc.localhost`, sin `eval`/scripts inline, `object-src 'none'`, `frame-ancestors 'none'`); `cargo test` y `npm run build` pasan sin advertencias ni regresiones.
+- [x] **[ARCH-01] [Baja] Precisar convención de propagación de `TelemetryError` entre comandos y eventos:**
   - *Archivo:* `docs/architecture/LOL-001-local-telemetry-contracts.md`.
   - *Detalle:* Definir si un comando Tauri que retorna `Err(TelemetryError)` debe además emitir `lol:telemetry_error` o reservar el evento únicamente para errores asíncronos de fondo (poller/LCU), asegurando consistencia entre `LOL-002` y `LOL-003`.
+  - *Validación QA:* Aprobado en commit `8d7fb0a`. Regla de fuente única documentada en Sección 4.3 (`invoke` → solo `Err(TelemetryError)`; `lol:telemetry_error` → solo errores asíncronos de fondo) con trazabilidad en Sección 6 y cero alteraciones a contratos congelados.
 
 ---
 
