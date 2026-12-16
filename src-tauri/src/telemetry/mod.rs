@@ -84,6 +84,7 @@ pub fn validate_config(config: &TelemetryConfig) -> Result<(), TelemetryError> {
 pub fn build_local_https_client() -> Result<reqwest::Client, TelemetryError> {
     reqwest::Client::builder()
         .danger_accept_invalid_certs(true)
+        .redirect(reqwest::redirect::Policy::none())
         .timeout(Duration::from_millis(LOCAL_HTTP_TIMEOUT_MS))
         .no_proxy()
         .build()

@@ -1,7 +1,7 @@
 pub mod contracts;
 pub mod telemetry;
 
-use tauri::Manager;
+use tauri::{Emitter, Manager};
 
 use crate::telemetry::service::{
     TelemetryService, telemetry_get_snapshot, telemetry_get_status, telemetry_start,
@@ -27,7 +27,12 @@ pub fn run() {
                 let handle = app.handle().clone();
                 let service = app.state::<TelemetryService>().inner().clone();
                 tauri::async_runtime::spawn(async move {
-                    let _ = service.start(&handle, None).await;
+                    if let Err(err) = service.start(&handle, None).await {
+                        let _ = handle.emit(
+                            crate::contracts::telemetry::events::TELEMETRY_ERROR,
+                            &err,
+                        );
+                    }
                 });
             }
             Ok(())

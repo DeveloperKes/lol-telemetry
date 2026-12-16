@@ -94,10 +94,8 @@ impl TelemetryService {
         config: Option<TelemetryConfig>,
     ) -> Result<TelemetryConnectionStatus, TelemetryError> {
         if let Some(cfg) = config {
-            if let Err(err) = validate_config(&cfg) {
-                emit_telemetry_error(app, &err);
-                return Err(err);
-            }
+            // [ARCH-01] Errores de invocación de comando se propagan únicamente vía `Err(TelemetryError)`.
+            validate_config(&cfg)?;
             let mut guard = self.inner.write().await;
             guard.config = cfg;
             guard.status.active_poll_interval_ms = guard.config.poll_interval_ms;
@@ -187,10 +185,8 @@ impl TelemetryService {
         app: &AppHandle,
         config: TelemetryConfig,
     ) -> Result<TelemetryConfig, TelemetryError> {
-        if let Err(err) = validate_config(&config) {
-            emit_telemetry_error(app, &err);
-            return Err(err);
-        }
+        // [ARCH-01] Errores de invocación de comando se propagan únicamente vía `Err(TelemetryError)`.
+        validate_config(&config)?;
 
         let (status, changed) = {
             let mut guard = self.inner.write().await;
