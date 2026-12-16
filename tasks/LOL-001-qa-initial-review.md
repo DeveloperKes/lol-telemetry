@@ -13,21 +13,25 @@
 - **Rama asignada:** `feat/frontend/LOL-003-telemetry-ipc-client`
 - **Regla aplicable:** No alterar `src/contracts/telemetry.ts` ni añadir acceso directo a red local o lógica de negocio.
 
-- [ ] **[QA-001] [Media · Bloqueante] Corregir fuga de temporizador (`setInterval`) en cliente Mock:**
+- [x] **[QA-001] [Media · Bloqueante] Corregir fuga de temporizador (`setInterval`) en cliente Mock:**
   - *Archivos:* `src/telemetry/mockClient.ts`, `src/telemetry/useTelemetry.ts`.
   - *Problema:* Al cambiar `sourceMode` o desmontar el componente con el mock iniciado, el `cleanup` de `useEffect` desuscribe los `unlisteners`, pero no detiene el `setInterval` (`stopLoop()`) de la instancia anterior de `mockClient`, manteniendo asignaciones periódicas en memoria.
   - *Criterio de aceptación:* Al cambiar de modo o desmontar el hook, el intervalo activo del mock se detiene sin dejar timers huérfanos.
-- [ ] **[QA-002] [Baja] Evitar duplicación de errores en `errors` ante configuración inválida:**
+  - *Validación QA:* Aprobado en commit `bc293bd` (`feat/frontend/LOL-003-telemetry-ipc-client`). `TelemetryClient.dispose?()` implementado en `mockClient.ts` (`stopLoop()` + limpieza de listeners) e invocado en el `cleanup` de `useEffect` en `useTelemetry.ts` (compatible con React StrictMode).
+- [x] **[QA-002] [Baja] Evitar duplicación de errores en `errors` ante configuración inválida:**
   - *Archivos:* `src/telemetry/mockClient.ts`, `src/telemetry/useTelemetry.ts`.
   - *Problema:* `validateConfig` emite `lol:telemetry_error` y además lanza (`throw`) el mismo error; `useTelemetry` lo captura tanto en el listener del evento como en el `catch` de `start`/`updateConfig`, duplicando cada entrada.
   - *Criterio de aceptación:* Un error de validación genera un único registro en `errors`.
-- [ ] **[QA-003] [Baja] Limpiar estado residual y proteger `refresh()` ante cambio de `client`/`mode`:**
+  - *Validación QA:* Aprobado en commit `bc293bd`. `validateConfig` ahora solo rechaza la promesa (`throw error`) sin emitir `lol:telemetry_error`, alineado con `[ARCH-01]`.
+- [x] **[QA-003] [Baja] Limpiar estado residual y proteger `refresh()` ante cambio de `client`/`mode`:**
   - *Archivo:* `src/telemetry/useTelemetry.ts`.
   - *Problema:* Cambiar `sourceMode` no reinicia `snapshot`, `gameflowHistory` ni `gameEvents`, y `refresh()` no verifica si el efecto fue cancelado (`disposed`) antes de actualizar estado.
   - *Criterio de aceptación:* Al cambiar de modo se limpia el estado previo y las respuestas en vuelo de un cliente descartado se ignoran.
-- [ ] **[QA-004] [Informativa] Alinear valor por defecto de `autoStart` en modo Mock:**
+  - *Validación QA:* Aprobado en commit `bc293bd`. `useEffect` reinicia `status`, `snapshot`, `gameflowHistory`, `gameEvents`, `errors` e `isBusy`, y `activeClientRef` descarta respuestas en vuelo de clientes obsoletos en `refresh`, `start`, `stop` y `updateConfig`.
+- [x] **[QA-004] [Informativa] Alinear valor por defecto de `autoStart` en modo Mock:**
   - *Archivo:* `src/telemetry/mockClient.ts`.
   - *Detalle:* `DEFAULT_TELEMETRY_CONFIG.autoStart` está en `false`, mientras `TelemetryConfig::default()` en `src-tauri/src/contracts/telemetry.rs` usa `auto_start: true`. Alinear o documentar explícitamente la excepción para el mock.
+  - *Validación QA:* Aprobado en commit `bc293bd`. `DEFAULT_TELEMETRY_CONFIG.autoStart` alineado a `true` conforme a `TelemetryConfig::default()` en Rust.
 
 ---
 
